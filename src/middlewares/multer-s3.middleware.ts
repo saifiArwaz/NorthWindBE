@@ -28,13 +28,13 @@ const createUploadMiddleware = (subFolder: string = "") => {
   const upload = multer({
     storage: storage,
     limits: {
-      fileSize: 40 * 1024 * 1024, // 40MB max limit
+      fileSize: 100 * 1024 * 1024, // 100MB max limit
     },
   });
 
   const processFile = (req: any, file: any) => {
     const isImage = file.mimetype.startsWith("image/");
-    const sizeLimit = isImage ? 50 * 1024 * 1024 : 60 * 1024 * 1024;
+    const sizeLimit = isImage ? 100 * 1024 * 1024 : 100 * 1024 * 1024;
 
     if (file.size > sizeLimit) {
       if (fs.existsSync(file.path)) {
@@ -42,7 +42,7 @@ const createUploadMiddleware = (subFolder: string = "") => {
       }
       throw new ApiError(
         400,
-        `${isImage ? "Image" : "Video/File"} size exceeds the limit of ${isImage ? "50MB" : "60MB"}`,
+        `${isImage ? "Image" : "Video/File"} size exceeds the limit of ${isImage ? "100MB" : "100MB"}`,
       );
     }
     file.key = subFolder ? `${subFolder}/${file.filename}` : file.filename;
