@@ -18,6 +18,7 @@ import {
 import axios from "axios";
 import { sendEmail } from "../../utils/email.utils.js";
 import { sendParamantraLead } from "../../utils/paramantra.utils.js";
+import { sendToSellDoContactUs } from "../../utils/sellDo.utils.js";
 
 // new controller start here
 export const getPageBySlug = asyncHandler(
@@ -1512,6 +1513,14 @@ export const createContactEnquiry = asyncHandler(
     } catch (error) {
       logger.error("Failed to send contact enquiry email:", error);
     }
+
+    sendToSellDoContactUs({
+      name: fullName,
+      email: emailAddress,
+      phone: mobileNo,
+      message: query,
+    }),
+
     successResponse(
       res,
       201,
