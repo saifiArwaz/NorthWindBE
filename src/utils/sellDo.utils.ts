@@ -1,57 +1,21 @@
 import axios from "axios";
 import qs from "qs";
 
-export const sendToSellDoChannelPartner = async (data: any) => {
-  try {
-    const payload = {
-      api_key: process.env.SELLDO_API_KEY,
-      "sell_do[form][lead][name]": data.name,
-      "sell_do[form][lead][email]": data.email,
-      "sell_do[form][lead][phone]": data.phone,
-      "sell_do[form][note][content]": data.message,
-      "sell_do[campaign][srd]": process.env.SELLDO_CAMPAIGN_ID,
-      "sell_do[form][custom][custom_company_name]": data.companyName,
-      "sell_do[form][custom][custom_company_address]": data.companyAddress,
-      "sell_do[form][custom][custom_organization_type]": data.organizationType,
-      "sell_do[form][custom][custom_rera_certificate_number]":
-        data.reraCertificateNo,
-    };
+export interface SellDoEnquiryData {
+  name: string;
+  email: string;
+  phone: string;
+  message: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  campaign_name?: string;
+  utm_term?: string;
+  utm_content?: string;
+}
 
-    const queryString = qs.stringify(payload, { encode: true });
 
-    const url = `${process.env.SELLDO_BASE_URL}?${queryString}`;
-    const response = await axios.post(url);
-    return response.data;
-  } catch (error: any) {
-    console.error("Sell.do Error:", error?.response?.data || error.message);
-    throw new Error("Sell.do API failed");
-  }
-};
-
-export const sendToSellDoContactUs = async (data: any) => {
-  try {
-    const payload = {
-      api_key: process.env.SELLDO_API_KEY,
-      "sell_do[form][lead][name]": data.name,
-      "sell_do[form][lead][email]": data.email,
-      "sell_do[form][lead][phone]": data.phone,
-      "sell_do[form][note][content]": data.message,
-      "sell_do[form][address][city]": data.city,
-      "sell_do[campaign][srd]": process.env.SELLDO_CAMPAIGN_ID,
-    };
-
-    const queryString = qs.stringify(payload, { encode: true });
-
-    const url = `${process.env.SELLDO_BASE_URL}?${queryString}`;
-    const response = await axios.post(url);
-    return response.data;
-  } catch (error: any) {
-    console.error("Sell.do Error:", error?.response?.data || error.message);
-    throw new Error("Sell.do API failed");
-  }
-};
-
-export const sendToSellDoSiteVisit = async (data: any) => {
+export const sendToSellDo = async (data: SellDoEnquiryData) => {
   try {
     const payload = {
       api_key: process.env.SELLDO_API_KEY,
@@ -69,12 +33,53 @@ export const sendToSellDoSiteVisit = async (data: any) => {
     };
 
     const queryString = qs.stringify(payload, { encode: true });
-
     const url = `${process.env.SELLDO_BASE_URL}?${queryString}`;
-    const response = await axios.post(url);
-    return response.data;
+
+    console.log("========== SELL.DO REQUEST ==========");
+    console.log("Lead Name:", data.name);
+    console.log("Lead Phone:", data.phone);
+    console.log("Lead Email:", data.email);
+    console.log("=====================================");
+
+    const response = await axios.post(url, undefined, {
+      timeout: 10000,
+    });
+
+    const result = response.data;
+
+    console.log("========== SELL.DO RESPONSE ==========");
+    console.log(JSON.stringify(result, null, 2));
+    console.log("======================================");
+
+    if (result?.sell_do_lead_id && (!result.error || result.error.length === 0)) {
+      return {
+        success: true,
+        message: result.selldo_lead_details?.lead_already_exists
+          ? "Lead already exists in Sell.Do."
+          : "Lead successfully submitted to Sell.Do.",
+      };
+    }
+
+    return {
+      success: false,
+      message: "Sell.Do could not create the lead.",
+    };
+
   } catch (error: any) {
-    console.error("Sell.do Error:", error?.response?.data || error.message);
-    throw new Error("Sell.do API failed");
+    console.error("========== SELL.DO ERROR ==========");
+
+    console.error("Error Message:", error.message);
+    console.error("Status Code:", error.response?.status);
+    console.error(
+      "Error Response:",
+      JSON.stringify(error.response?.data, null, 2)
+    );
+
+    console.error("===================================");
+
+    return {
+      success: false,
+      message: "Failed to submit lead to Sell.Do.",
+    };
   }
 };

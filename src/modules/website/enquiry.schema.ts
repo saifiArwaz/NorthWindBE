@@ -32,6 +32,12 @@ export const createContactEnquirySchema = z.object({
     query: z.string().optional(),
     location: z.string().optional(),
     pageUrl: z.string().optional(),
+    utm_source: z.string().optional(),
+    utm_medium: z.string().optional(),
+    utm_campaign: z.string().optional(),
+    campaign_name: z.string().optional(),
+    utm_term: z.string().optional(),
+    utm_content: z.string().optional(),
   }),
 });
 
@@ -57,6 +63,12 @@ export const createProjectEnquirySchema = z.object({
     emailAddress: z.string().email("Invalid emailAddress"),
     mobileNo: z.string().min(10, "mobileNo is required"),
     query: z.string().optional(),
+    utm_source: z.string().optional(),
+    utm_medium: z.string().optional(),
+    utm_campaign: z.string().optional(),
+    campaign_name: z.string().optional(),
+    utm_term: z.string().optional(),
+    utm_content: z.string().optional(),
   }),
 });
 
@@ -82,6 +94,12 @@ export const createFloorplanTowerEnquirySchema = z.object({
     emailAddress: z.string().email("Invalid emailAddress"),
     mobileNo: z.string().min(10, "mobileNo is required"),
     message: z.string().optional(),
+    utm_source: z.string().optional(),
+    utm_medium: z.string().optional(),
+    utm_campaign: z.string().optional(),
+    campaign_name: z.string().optional(),
+    utm_term: z.string().optional(),
+    utm_content: z.string().optional(),
   }),
 });
 

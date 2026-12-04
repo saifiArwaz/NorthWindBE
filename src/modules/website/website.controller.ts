@@ -18,7 +18,7 @@ import {
 import axios from "axios";
 import { sendEmail } from "../../utils/email.utils.js";
 import { sendParamantraLead } from "../../utils/paramantra.utils.js";
-import { sendToSellDoContactUs } from "../../utils/sellDo.utils.js";
+import { sendToSellDo } from "../../utils/sellDo.utils.js";
 
 // new controller start here
 export const getPageBySlug = asyncHandler(
@@ -1484,48 +1484,66 @@ export const createContactEnquiry = asyncHandler(
       query,
       location,
       pageUrl,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      campaign_name,
+      utm_term,
+      utm_content,
     } = req.body;
-
-    const enquiry = await websiteServices.createContactEnquiry({
-      fullName,
-      emailAddress,
-      mobileNo,
-      query,
-      location,
-      pageUrl,
-    });
-
     try {
-      const toEmail = process.env.CLIENT_EMAIL_DESTINATION || process.env.SMTP_USER || "";
-      if (toEmail) {
-        await sendEmail(toEmail, "New Contact Us Enquiry", "enquiry-lead", {
-          title: "Contact Us Enquiry",
-          data: {
-            "Full Name": fullName,
-            "Email Address": emailAddress,
-            "Mobile No": mobileNo,
-            "Location": location,
-            "Message": query,
-            "Page URL": pageUrl || "N/A"
-          }
-        });
-      }
+      await websiteServices.createContactEnquiry({
+        fullName,
+        emailAddress,
+        mobileNo,
+        query,
+        location,
+        pageUrl,
+      });
     } catch (error) {
-      logger.error("Failed to send contact enquiry email:", error);
+      logger.error("[DB] Failed to save contact enquiry:", error);
     }
 
-    sendToSellDoContactUs({
-      name: fullName,
-      email: emailAddress,
-      phone: mobileNo,
-      message: query,
-    }),
+    // try {
+    //   const toEmail = process.env.CLIENT_EMAIL_DESTINATION || process.env.SMTP_USER || "";
+    //   if (toEmail) {
+    //     await sendEmail(toEmail, "New Contact Us Enquiry", "enquiry-lead", {
+    //       title: "Contact Us Enquiry",
+    //       data: {
+    //         "Full Name": fullName,
+    //         "Email Address": emailAddress,
+    //         "Mobile No": mobileNo,
+    //         "Location": location,
+    //         "Message": query,
+    //         "Page URL": pageUrl || "N/A"
+    //       }
+    //     });
+    //   }
+    // } catch (error) {
+    //   logger.error("Failed to send contact enquiry email:", error);
+    // }
+    try {
+      await sendToSellDo({
+        name: fullName,
+        email: emailAddress,
+        phone: mobileNo,
+        message: query || "",
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        campaign_name,
+        utm_term,
+        utm_content,
+      });
 
+      logger.info("[Sell.Do] Contact enquiry submitted successfully");
+    } catch (error) {
+      logger.error("[Sell.Do] Failed to submit contact enquiry:", error);
+    }
     successResponse(
       res,
       201,
       "Contact enquiry submitted successfully",
-      enquiry,
     );
   },
 );
@@ -1538,16 +1556,27 @@ export const createProjectEnquiry = asyncHandler(
       emailAddress,
       mobileNo,
       query,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      campaign_name,
+      utm_term,
+      utm_content,
     } = req.body;
 
-    const enquiry = await websiteServices.createProjectEnquiry({
-      projectId,
-      fullName,
-      emailAddress,
-      mobileNo,
-      query,
-    });
+    try {
+      await websiteServices.createProjectEnquiry({
+        projectId,
+        fullName,
+        emailAddress,
+        mobileNo,
+        query,
+      });
+    } catch (error) {
+      logger.error("[DB] Failed to save project enquiry:", error);
+    }
 
+    /* Existing Paramantra integration retained for future use:
     try {
       await sendParamantraLead({
         fullName,
@@ -1561,12 +1590,31 @@ export const createProjectEnquiry = asyncHandler(
     } catch (crmError) {
       logger.error("Failed to sync project enquiry with Paramantra CRM:", crmError);
     }
+    */
+    // Sell.Do operation independently
+    try {
+      await sendToSellDo({
+        name: fullName,
+        email: emailAddress,
+        phone: mobileNo,
+        message: query || "",
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        campaign_name,
+        utm_term,
+        utm_content,
+      });
+
+      logger.info("[Sell.Do] project enquiry submitted successfully");
+    } catch (error) {
+      logger.error("[Sell.Do] Failed to submit project enquiry:", error);
+    }
 
     successResponse(
       res,
       201,
       "Project enquiry submitted successfully",
-      enquiry,
     );
   },
 );
@@ -1579,16 +1627,27 @@ export const createFloorplanTowerEnquiry = asyncHandler(
       emailAddress,
       mobileNo,
       message,
+      utm_source,
+      utm_medium,
+      utm_campaign,
+      campaign_name,
+      utm_term,
+      utm_content,
     } = req.body;
 
-    const enquiry = await websiteServices.createFloorplanTowerEnquiry({
-      projectId,
-      fullName,
-      emailAddress,
-      mobileNo,
-      message,
-    });
+    try {
+      await websiteServices.createFloorplanTowerEnquiry({
+        projectId,
+        fullName,
+        emailAddress,
+        mobileNo,
+        message,
+      });
+    } catch (error) {
+      logger.error("[DB] Failed to save floorplan tower enquiry:", error);
+    }
 
+    /* Existing Paramantra integration retained for future use:
     try {
       await sendParamantraLead({
         fullName,
@@ -1603,12 +1662,30 @@ export const createFloorplanTowerEnquiry = asyncHandler(
     } catch (crmError) {
       logger.error("Failed to sync floorplan tower enquiry with Paramantra CRM:", crmError);
     }
+    */
+    try {
+      await sendToSellDo({
+        name: fullName,
+        email: emailAddress,
+        phone: mobileNo,
+        message: message || "",
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        campaign_name,
+        utm_term,
+        utm_content,
+      });
+
+      logger.info("[Sell.Do] Floorplan tower enquiry submitted successfully");
+    } catch (error) {
+      logger.error("[Sell.Do] Failed to submit floorplan tower enquiry:", error);
+    }
 
     successResponse(
       res,
       201,
       "Form submitted successfully.",
-      enquiry,
     );
   },
 );
